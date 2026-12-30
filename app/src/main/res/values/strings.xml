@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Network Command</string>
+    <string name="widget_desc">Live ping, SLA uptime, and speed telemetry from Network Command Center.</string>
+</resources>
