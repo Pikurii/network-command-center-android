@@ -1,5 +1,7 @@
 # Network Command Center Android
 
+[![Download Android APK](https://img.shields.io/badge/Download-Android_APK-16a34a?style=for-the-badge&logo=android&logoColor=white)](https://github.com/Pikurii/network-command-center-android/releases/latest/download/NetworkCommandCenter-android.apk) [![Latest Release](https://img.shields.io/github/v/release/Pikurii/network-command-center-android?style=for-the-badge&label=Release&color=1f2937)](https://github.com/Pikurii/network-command-center-android/releases/latest)
+
 Native Android companion app (Kotlin + Jetpack Compose + Material 3) for [Network Command Center](https://github.com/Pikurii/network-command-center).
 
 Monitor your self-hosted homelab network, receive outage and unknown-device alerts, wake LAN devices via WoL, and block/unblock intruders directly from your phone.
@@ -51,8 +53,11 @@ Because the heavy 24/7 monitoring runs on your homelab server:
 
 ## Download & Install (APK)
 
+> **Direct Download (Latest APK):** [Download NetworkCommandCenter-android.apk](https://github.com/Pikurii/network-command-center-android/releases/latest/download/NetworkCommandCenter-android.apk)  
+> **All Versions & Changelog:** [GitHub Releases](https://github.com/Pikurii/network-command-center-android/releases)
+
 1. Make sure your [Network Command Center](https://github.com/Pikurii/network-command-center) server is already running and reachable at `http://<server-ip>:3020`.
-2. Download `NetworkCommandCenter-android.apk` from the [Releases](https://github.com/Pikurii/network-command-center-android/releases) page (or the latest **Actions -> Build Android APK** artifact).
+2. Tap the **Download Android APK** button above to download `NetworkCommandCenter-android.apk` directly to your phone.
 3. Install the APK on your Android phone (allow installing unknown apps from your browser/file manager if prompted).
 4. Open **Network Command**:
    - Enter your **Local LAN URL** (for example `http://192.168.1.10:3020`).
