@@ -47,6 +47,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -99,7 +100,7 @@ fun DevicesScreen(
         modifier = Modifier.fillMaxSize(),
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
-            // Search + Scan row
+            // Compact Search + Scan row
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -120,13 +121,13 @@ fun DevicesScreen(
                     onClick = onScanLan,
                     border = BorderStroke(1.dp, p.border),
                     shape = RoundedCornerShape(10.dp),
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 14.dp),
+                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 14.dp),
                 ) {
-                    Text(tr(lang, "btn_scan"), fontSize = 12.sp, color = p.textPrimary)
+                    Text(tr(lang, "btn_scan"), fontSize = 12.5.sp, color = p.textPrimary)
                 }
             }
 
-            // Filter Chips
+            // Compact Filter Chips
             val filters = buildList {
                 add("ALL" to tr(lang, "filter_all"))
                 add("PINNED" to tr(lang, "filter_pinned"))
@@ -260,6 +261,9 @@ private fun DeviceRowCard(
     onBlockClick: () -> Unit,
 ) {
     val p = LocalNccPalette.current
+    val hasTraffic = dev.isOnline && (dev.downKbps >= 1.0 || dev.upKbps >= 1.0)
+    val ctype = dev.connectType.uppercase()
+
     Card(
         colors = CardDefaults.cardColors(containerColor = p.bgCard),
         border = BorderStroke(1.dp, p.border),
@@ -271,16 +275,16 @@ private fun DeviceRowCard(
                 .fillMaxWidth()
                 .padding(horizontal = 12.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     Box(
                         modifier = Modifier
-                            .size(8.dp)
+                            .size(7.dp)
                             .clip(CircleShape)
                             .background(if (dev.isOnline) p.ok else p.textMuted.copy(alpha = 0.5f)),
                     )
@@ -307,17 +311,47 @@ private fun DeviceRowCard(
                     }
                 }
 
-                val traf = if (dev.isOnline && (dev.downKbps > 0 || dev.upKbps > 0)) {
-                    " · ${dev.downKbps.toInt()}/${dev.upKbps.toInt()} KB/s"
-                } else ""
-                Text(
-                    text = "${dev.ip} · ${dev.connectType.uppercase()}$traf",
-                    fontSize = 11.5.sp,
-                    fontFamily = FontFamily.Monospace,
-                    color = p.textMuted,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                // Clean IP + Connection pill (never truncated)
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Text(
+                        text = dev.ip,
+                        fontSize = 11.5.sp,
+                        fontFamily = FontFamily.Monospace,
+                        color = p.textMuted,
+                        maxLines = 1,
+                    )
+                    StatusTag(
+                        text = ctype,
+                        bg = if (ctype == "5G") p.accentSoft else p.bgRaised,
+                        fg = if (ctype == "5G") p.accent else p.textSecondary,
+                    )
+                }
+
+                // Dedicated compact traffic line only when device is transferring data
+                if (hasTraffic) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        Text(
+                            text = "↓ ${formatRate(dev.downKbps)}",
+                            fontSize = 11.sp,
+                            fontFamily = FontFamily.Monospace,
+                            color = p.accent,
+                            maxLines = 1,
+                        )
+                        Text(
+                            text = "↑ ${formatRate(dev.upKbps)}",
+                            fontSize = 11.sp,
+                            fontFamily = FontFamily.Monospace,
+                            color = p.violet,
+                            maxLines = 1,
+                        )
+                    }
+                }
             }
 
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -352,17 +386,26 @@ private fun DeviceRowCard(
     }
 }
 
+private fun formatRate(kbps: Double): String {
+    return if (kbps >= 1000.0) {
+        String.format("%.1f MB/s", kbps / 1000.0)
+    } else {
+        "${kbps.toInt()} KB/s"
+    }
+}
+
 @Composable
 private fun StatusTag(
     text: String,
-    bg: androidx.compose.ui.graphics.Color,
-    fg: androidx.compose.ui.graphics.Color,
+    bg: Color,
+    fg: Color,
     modifier: Modifier = Modifier,
 ) {
     Text(
         text = text,
         fontSize = 10.sp,
         fontWeight = FontWeight.Medium,
+        fontFamily = FontFamily.Monospace,
         color = fg,
         modifier = modifier
             .clip(RoundedCornerShape(5.dp))

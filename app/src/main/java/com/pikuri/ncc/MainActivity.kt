@@ -237,7 +237,8 @@ fun NccApp(vm: MainViewModel = viewModel()) {
                         onRunSpeedtest = vm::triggerSpeedtest,
                         onRunDiagnose = vm::runDiagnose,
                         onDismissDiagnose = vm::dismissDiagnose,
-                        onOpenUnknownDevices = { selectedTab = 1 },
+                        onOpenDevices = { selectedTab = 1 },
+                        onOpenMonitors = { selectedTab = 2 },
                     )
                     1 -> DevicesScreen(
                         state = state,

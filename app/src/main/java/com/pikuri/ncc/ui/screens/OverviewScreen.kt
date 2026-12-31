@@ -61,7 +61,8 @@ fun OverviewScreen(
     onRunSpeedtest: (String) -> Unit,
     onRunDiagnose: () -> Unit,
     onDismissDiagnose: () -> Unit,
-    onOpenUnknownDevices: () -> Unit,
+    onOpenDevices: () -> Unit,
+    onOpenMonitors: () -> Unit,
 ) {
     val p = LocalNccPalette.current
     val lang = state.settings.lang
@@ -78,7 +79,7 @@ fun OverviewScreen(
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
                 .padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             state.error?.let { err ->
                 Card(
@@ -103,10 +104,10 @@ fun OverviewScreen(
                     shape = RoundedCornerShape(10.dp),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clickable(onClick = onOpenUnknownDevices),
+                        .clickable(onClick = onOpenDevices),
                 ) {
                     Row(
-                        modifier = Modifier.padding(12.dp),
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
@@ -150,7 +151,7 @@ fun OverviewScreen(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 14.dp, vertical = 12.dp),
+                            .padding(horizontal = 14.dp, vertical = 11.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
@@ -160,7 +161,7 @@ fun OverviewScreen(
                         ) {
                             Box(
                                 modifier = Modifier
-                                    .size(9.dp)
+                                    .size(8.dp)
                                     .clip(CircleShape)
                                     .background(dotColor),
                             )
@@ -190,7 +191,7 @@ fun OverviewScreen(
                             modifier = Modifier.weight(1f),
                         )
                         if (summary?.pingOntMs != null || state.serverConfig.hasOntLayer) {
-                            VerticalDivider(thickness = 1.dp, color = p.border, modifier = Modifier.height(66.dp))
+                            VerticalDivider(thickness = 1.dp, color = p.border, modifier = Modifier.height(64.dp))
                             MetricCell(
                                 label = "ONT",
                                 value = formatNum(summary?.pingOntMs),
@@ -199,7 +200,7 @@ fun OverviewScreen(
                                 modifier = Modifier.weight(1f),
                             )
                         }
-                        VerticalDivider(thickness = 1.dp, color = p.border, modifier = Modifier.height(66.dp))
+                        VerticalDivider(thickness = 1.dp, color = p.border, modifier = Modifier.height(64.dp))
                         MetricCell(
                             label = "Internet",
                             value = formatNum(summary?.pingInternetMs),
@@ -232,7 +233,7 @@ fun OverviewScreen(
                         valueColor = s24Col,
                         modifier = Modifier.weight(1f),
                     )
-                    VerticalDivider(thickness = 1.dp, color = p.border, modifier = Modifier.height(66.dp))
+                    VerticalDivider(thickness = 1.dp, color = p.border, modifier = Modifier.height(64.dp))
                     MetricCell(
                         label = tr(lang, "sla_7"),
                         value = "${summary?.sla7dPct ?: "-"}",
@@ -240,7 +241,7 @@ fun OverviewScreen(
                         valueColor = p.textPrimary,
                         modifier = Modifier.weight(1f),
                     )
-                    VerticalDivider(thickness = 1.dp, color = p.border, modifier = Modifier.height(66.dp))
+                    VerticalDivider(thickness = 1.dp, color = p.border, modifier = Modifier.height(64.dp))
                     MetricCell(
                         label = tr(lang, "sla_30"),
                         value = "${summary?.sla30dPct ?: "-"}",
@@ -266,7 +267,7 @@ fun OverviewScreen(
                         valueColor = p.accent,
                         modifier = Modifier.weight(1f),
                     )
-                    VerticalDivider(thickness = 1.dp, color = p.border, modifier = Modifier.height(66.dp))
+                    VerticalDivider(thickness = 1.dp, color = p.border, modifier = Modifier.height(64.dp))
                     MetricCell(
                         label = tr(lang, "upload"),
                         value = formatNum(summary?.uploadMbps),
@@ -289,16 +290,39 @@ fun OverviewScreen(
                 ) {
                     Row(modifier = Modifier.fillMaxWidth()) {
                         if (hasWan) {
-                            MetricCell(
-                                label = tr(lang, "live_wan"),
-                                value = "${formatNum(summary?.wanDownMbps)} / ${formatNum(summary?.wanUpMbps)}",
-                                unit = "M",
-                                valueColor = p.accent,
-                                modifier = Modifier.weight(1f),
-                            )
+                            Column(
+                                modifier = Modifier.weight(1f).padding(horizontal = 12.dp, vertical = 11.dp),
+                            ) {
+                                Text(tr(lang, "live_wan"), fontSize = 11.5.sp, color = p.textMuted, maxLines = 1)
+                                Spacer(Modifier.height(4.dp))
+                                Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    Text(
+                                        text = formatNum(summary?.wanDownMbps),
+                                        fontSize = 17.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        fontFamily = FontFamily.Monospace,
+                                        color = p.accent,
+                                    )
+                                    Text("/", fontSize = 14.sp, color = p.textMuted)
+                                    Text(
+                                        text = formatNum(summary?.wanUpMbps),
+                                        fontSize = 17.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        fontFamily = FontFamily.Monospace,
+                                        color = p.violet,
+                                    )
+                                    Text(
+                                        text = "M",
+                                        fontSize = 11.sp,
+                                        fontFamily = FontFamily.Monospace,
+                                        color = p.textMuted,
+                                        modifier = Modifier.padding(bottom = 2.dp),
+                                    )
+                                }
+                            }
                         }
                         if (hasWan && hasRx) {
-                            VerticalDivider(thickness = 1.dp, color = p.border, modifier = Modifier.height(66.dp))
+                            VerticalDivider(thickness = 1.dp, color = p.border, modifier = Modifier.height(64.dp))
                         }
                         if (hasRx) {
                             val rx = summary?.ontRxDbm ?: -20.0
@@ -319,16 +343,42 @@ fun OverviewScreen(
                 }
             }
 
+            // Quick Jump Row (Devices + Monitors)
+            Card(
+                colors = CardDefaults.cardColors(containerColor = p.bgCard),
+                border = BorderStroke(1.dp, p.border),
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Row(modifier = Modifier.fillMaxWidth()) {
+                    MetricCell(
+                        label = tr(lang, "devices_lbl"),
+                        value = "${summary?.devicesOnline ?: 0}",
+                        unit = tr(lang, "online_unit"),
+                        valueColor = p.textPrimary,
+                        modifier = Modifier.weight(1f).clickable(onClick = onOpenDevices),
+                    )
+                    VerticalDivider(thickness = 1.dp, color = p.border, modifier = Modifier.height(64.dp))
+                    MetricCell(
+                        label = tr(lang, "monitors_lbl"),
+                        value = if ((summary?.monitorsTotal ?: 0) > 0) "${summary?.monitorsUp}/${summary?.monitorsTotal}" else "0",
+                        unit = tr(lang, "targets_unit"),
+                        valueColor = p.textPrimary,
+                        modifier = Modifier.weight(1f).clickable(onClick = onOpenMonitors),
+                    )
+                }
+            }
+
             // Quick Action Buttons (Diagnose + Speedtest)
             Row(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().padding(top = 2.dp),
             ) {
                 OutlinedButton(
                     onClick = onRunDiagnose,
                     border = BorderStroke(1.dp, p.border),
                     shape = RoundedCornerShape(10.dp),
-                    modifier = Modifier.weight(1f).height(46.dp),
+                    modifier = Modifier.weight(1f).height(44.dp),
                 ) {
                     Text(tr(lang, "btn_diagnose"), color = p.textPrimary, fontWeight = FontWeight.Medium)
                 }
@@ -339,9 +389,9 @@ fun OverviewScreen(
                         contentColor = p.btnPrimaryText,
                     ),
                     shape = RoundedCornerShape(10.dp),
-                    modifier = Modifier.weight(1f).height(46.dp),
+                    modifier = Modifier.weight(1f).height(44.dp),
                 ) {
-                    Icon(Icons.Outlined.Speed, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Outlined.Speed, contentDescription = null, modifier = Modifier.size(17.dp))
                     Spacer(Modifier.size(6.dp))
                     Text(tr(lang, "btn_speedtest"), fontWeight = FontWeight.Medium)
                 }
@@ -355,7 +405,7 @@ fun OverviewScreen(
             containerColor = p.bgCard,
             title = { Text(tr(lang, "st_engine_title"), color = p.textPrimary, fontSize = 16.sp, fontWeight = FontWeight.SemiBold) },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Card(
                         colors = CardDefaults.cardColors(containerColor = p.bgRaised),
                         border = BorderStroke(1.dp, p.border),
@@ -410,7 +460,7 @@ fun OverviewScreen(
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                         modifier = Modifier.padding(vertical = 8.dp),
                     ) {
-                        CircularProgressIndicator(modifier = Modifier.size(22.dp), strokeWidth = 2.dp, color = p.accent)
+                        CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp, color = p.accent)
                         Text(tr(lang, "diag_running"), color = p.textSecondary, fontSize = 13.sp)
                     }
                 } else {
@@ -419,7 +469,6 @@ fun OverviewScreen(
                         verticalArrangement = Arrangement.spacedBy(10.dp),
                         modifier = Modifier.verticalScroll(rememberScrollState()),
                     ) {
-                        Text(res.summary, color = p.textSecondary, fontSize = 12.5.sp)
                         res.checks.forEach { chk ->
                             val icon = when (chk.status.uppercase()) {
                                 "CRITICAL" -> Icons.Outlined.ErrorOutline
@@ -464,7 +513,7 @@ private fun MetricCell(
 ) {
     val p = LocalNccPalette.current
     Column(
-        modifier = modifier.padding(horizontal = 12.dp, vertical = 12.dp),
+        modifier = modifier.padding(horizontal = 12.dp, vertical = 11.dp),
     ) {
         Text(
             text = label,
@@ -476,7 +525,7 @@ private fun MetricCell(
         Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
             Text(
                 text = value,
-                fontSize = 18.sp,
+                fontSize = 17.sp,
                 fontWeight = FontWeight.SemiBold,
                 fontFamily = FontFamily.Monospace,
                 color = valueColor,

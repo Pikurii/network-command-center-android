@@ -18,18 +18,22 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Visibility
+import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material.icons.outlined.Wifi
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -38,6 +42,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.pikuri.ncc.data.AppSettings
@@ -58,6 +63,7 @@ fun SetupScreen(
     var remoteUrl by rememberSaveable { mutableStateOf(state.settings.remoteUrl) }
     var authUser by rememberSaveable { mutableStateOf(state.settings.authUser) }
     var authPass by rememberSaveable { mutableStateOf(state.settings.authPass) }
+    var showPass by remember { mutableStateOf(false) }
 
     Column(
         modifier = Modifier
@@ -77,11 +83,11 @@ fun SetupScreen(
                 imageVector = Icons.Outlined.Wifi,
                 contentDescription = null,
                 tint = p.accent,
-                modifier = Modifier.size(28.dp),
+                modifier = Modifier.size(26.dp),
             )
             Text(
                 text = "Network Command Center",
-                fontSize = 19.sp,
+                fontSize = 18.sp,
                 fontWeight = FontWeight.SemiBold,
                 color = p.textPrimary,
             )
@@ -97,7 +103,7 @@ fun SetupScreen(
         ) {
             Column(
                 modifier = Modifier.padding(18.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 Text(
                     text = tr(lang, "setup_title"),
@@ -107,17 +113,17 @@ fun SetupScreen(
                 )
                 Text(
                     text = tr(lang, "setup_desc"),
-                    fontSize = 13.sp,
+                    fontSize = 12.5.sp,
                     color = p.textSecondary,
-                    lineHeight = 18.sp,
                 )
 
                 OutlinedTextField(
                     value = localUrl,
                     onValueChange = { localUrl = it },
-                    label = { Text(tr(lang, "local_url")) },
+                    label = { Text(tr(lang, "local_url"), maxLines = 1) },
                     placeholder = { Text("http://192.168.1.10:3020", fontFamily = FontFamily.Monospace) },
                     singleLine = true,
+                    shape = RoundedCornerShape(10.dp),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -125,18 +131,12 @@ fun SetupScreen(
                 OutlinedTextField(
                     value = remoteUrl,
                     onValueChange = { remoteUrl = it },
-                    label = { Text(tr(lang, "remote_url")) },
+                    label = { Text(tr(lang, "remote_url"), maxLines = 1) },
                     placeholder = { Text("https://net.example.com", fontFamily = FontFamily.Monospace) },
                     singleLine = true,
+                    shape = RoundedCornerShape(10.dp),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
                     modifier = Modifier.fillMaxWidth(),
-                )
-
-                Text(
-                    text = tr(lang, "basic_auth"),
-                    fontSize = 12.sp,
-                    color = p.textMuted,
-                    modifier = Modifier.padding(top = 4.dp),
                 )
 
                 Row(
@@ -146,16 +146,28 @@ fun SetupScreen(
                     OutlinedTextField(
                         value = authUser,
                         onValueChange = { authUser = it },
-                        label = { Text(tr(lang, "username")) },
+                        label = { Text(tr(lang, "username"), maxLines = 1) },
                         singleLine = true,
+                        shape = RoundedCornerShape(10.dp),
                         modifier = Modifier.weight(1f),
                     )
                     OutlinedTextField(
                         value = authPass,
                         onValueChange = { authPass = it },
-                        label = { Text(tr(lang, "password")) },
+                        label = { Text(tr(lang, "password"), maxLines = 1) },
                         singleLine = true,
-                        visualTransformation = PasswordVisualTransformation(),
+                        shape = RoundedCornerShape(10.dp),
+                        visualTransformation = if (showPass) VisualTransformation.None else PasswordVisualTransformation(),
+                        trailingIcon = {
+                            IconButton(onClick = { showPass = !showPass }, modifier = Modifier.size(28.dp)) {
+                                Icon(
+                                    imageVector = if (showPass) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
+                                    contentDescription = null,
+                                    tint = p.textMuted,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                            }
+                        },
                         modifier = Modifier.weight(1f),
                     )
                 }
@@ -163,7 +175,7 @@ fun SetupScreen(
                 state.localTest?.let { res ->
                     Text(
                         text = "LAN: ${res.message}",
-                        fontSize = 12.sp,
+                        fontSize = 11.5.sp,
                         fontFamily = FontFamily.Monospace,
                         color = if (res.ok) p.ok else p.crit,
                     )
@@ -171,7 +183,7 @@ fun SetupScreen(
                 state.remoteTest?.let { res ->
                     Text(
                         text = "Remote: ${res.message}",
-                        fontSize = 12.sp,
+                        fontSize = 11.5.sp,
                         fontFamily = FontFamily.Monospace,
                         color = if (res.ok) p.ok else p.crit,
                     )
